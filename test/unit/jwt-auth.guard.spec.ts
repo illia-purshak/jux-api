@@ -1,5 +1,5 @@
 import { JwtService, TokenExpiredError } from "@nestjs/jwt";
-import { JwtAuthGuard, OptionalJwtAuthGuard } from "@common/guards/jwt-auth.guard.js";
+import { AccessTokenGuard, OptionalJwtAuthGuard } from "@common/guards/jwt-auth.guard.js";
 import { ConfigService } from "@nestjs/config";
 import { ExecutionContext, UnauthorizedException } from "@nestjs/common";
 import { AUTH_ERRORS } from "@modules/user/auth/auth.constants.js";
@@ -9,7 +9,7 @@ describe('JwtAuthGuard', () => {
   const jwtService = { verify: vi.fn() };
   const configService = { getOrThrow: vi.fn() };
   const secret = 'test-secret';
-  let guard: JwtAuthGuard;
+  let guard: AccessTokenGuard;
 
   const contextWith = (request: { headers: Record<string, string>; user?: unknown }) =>
     ({ switchToHttp: () => ({ getRequest: () => request }) }) as unknown as ExecutionContext;
@@ -18,7 +18,7 @@ describe('JwtAuthGuard', () => {
     vi.clearAllMocks();
     configService.getOrThrow.mockReturnValue(secret);
 
-    guard = new JwtAuthGuard(
+    guard = new AccessTokenGuard(
       jwtService as unknown as JwtService,
       configService as unknown as ConfigService,
     );
@@ -42,9 +42,9 @@ describe('JwtAuthGuard', () => {
   it.each([
     ['missing', {}],
     ['not Bearer', { authorization: 'Basic abc' }],
-  ])('throws MISSING_TOKEN when the header is %s', (_, headers) => {
+  ])('throws INVALID_TOKEN when the header is %s', (_, headers) => {
     expect(() => guard.canActivate(contextWith({ headers }))).toThrow(
-      new UnauthorizedException(AUTH_ERRORS.MISSING_TOKEN),
+      new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN),
     );
     expect(jwtService.verify).not.toHaveBeenCalled();
   });
@@ -53,7 +53,7 @@ describe('JwtAuthGuard', () => {
     ['token is invalid', new Error('jwt malformed')],
     ['token has wrong algoritm', new Error('invalid algorithm')],
     ['token is expired', new TokenExpiredError('jwt expired', new Date())],
-  ])('throws INVALID_REFRESH_TOKEN when %s', (_, error) => {
+  ])('throws INVALID_TOKEN when %s', (_, error) => {
     jwtService.verify.mockImplementation(() => {
       throw error;
     });
@@ -62,14 +62,14 @@ describe('JwtAuthGuard', () => {
     };
 
     expect(() => guard.canActivate(contextWith(request))).toThrow(
-      new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN),
+      new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN),
     );
     expect(request.user).toBeUndefined();
   });
 
   it('rejects a token signed with another secret', () => {
     const realJwt = new JwtService();
-    const realGuard = new JwtAuthGuard(realJwt, configService as unknown as ConfigService);
+    const realGuard = new AccessTokenGuard(realJwt, configService as unknown as ConfigService);
     const foreignToken = realJwt.sign({ sub: 123 }, { secret: 'someone-elses-secret' });
     const request: { headers: Record<string, string>; user?: unknown } = {
       headers: { authorization: `Bearer ${foreignToken}` },

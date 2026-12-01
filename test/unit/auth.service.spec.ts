@@ -410,13 +410,13 @@ describe('AuthService', () => {
       queryBuilder.execute.mockResolvedValue({ affected: 0 });
 
       await expect(service.refresh(dto)).rejects.toThrow(
-        new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN),
+        new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN),
       );
     });
 
     it('throws UnauthorizedException when refresh token is missing', async () => {
       await expect(service.refresh({ refreshToken: '' })).rejects.toThrow(
-        new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN),
+        new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN),
       );
 
       expect(dataSource.transaction).not.toHaveBeenCalled();
@@ -426,7 +426,7 @@ describe('AuthService', () => {
       mockManager.findOne.mockResolvedValue(null);
 
       await expect(service.refresh(dto)).rejects.toThrow(
-        new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN),
+        new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN),
       );
 
       expect(jwtService.sign).not.toHaveBeenCalled();
