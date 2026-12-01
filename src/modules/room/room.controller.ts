@@ -7,11 +7,11 @@ import { AccessTokenGuard } from '@common/guards/jwt-auth.guard.js';
 import { CurrentUserId } from '@common/decorators/index.js';
 import { SkipThrottle } from '@nestjs/throttler';
 
-@SkipThrottle()
 @Controller('room')
 export class RoomController {
   constructor(private readonly roomService: RoomService) {}
 
+  @SkipThrottle()
   @Get(':id')
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -20,6 +20,7 @@ export class RoomController {
     return this.roomService.findOne(id, query);
   }
 
+  @SkipThrottle()
   @Get()
   async findAll(@Query() query: QueryListRoomDto): Promise<ResponseListDto<Room>> {
     return await this.roomService.findAll(query);
