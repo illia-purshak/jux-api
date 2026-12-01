@@ -3,7 +3,7 @@ import { RoomService } from './room.service.js';
 import { CreateRoomDto, QueryListRoomDto, QueryRoomDto, UpdateRoomDto } from './room.dto.js';
 import { Room } from '@entities/room.entity.js';
 import { ResponseListDto } from '@common/dto/meta.dto.js';
-import { JwtAuthGuard } from '@common/guards/jwt-auth.guard.js';
+import { AccessTokenGuard } from '@common/guards/jwt-auth.guard.js';
 import { CurrentUserId } from '@common/decorators/index.js';
 import { SkipThrottle } from '@nestjs/throttler';
 
@@ -25,7 +25,7 @@ export class RoomController {
     return await this.roomService.findAll(query);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(AccessTokenGuard)
   @Post()
   async create(
     @Body() dto: CreateRoomDto,
@@ -34,7 +34,7 @@ export class RoomController {
     return await this.roomService.create(dto, userId);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(AccessTokenGuard)
   @Patch('/:roomId')
   async update(
     @Body() dto: UpdateRoomDto,
@@ -44,7 +44,7 @@ export class RoomController {
     return await this.roomService.update(dto, userId, roomId);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(AccessTokenGuard)
   @Delete('/:roomId')
   async delete(
     @Param('roomId', ParseIntPipe) roomId: number,
