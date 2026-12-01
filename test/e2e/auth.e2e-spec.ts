@@ -104,8 +104,9 @@ describe("Auth (e2e)", () => {
       .expect(401);
   });
 
-  it("guest is rate limited: 11th request in a minute -> 429", async () => {
-    for (let i = 0; i < 10; i++) {
+  it("guest is rate limited: request over THROTTLE_LIMIT -> 429", async () => {
+    const limit = Number(process.env.THROTTLE_LIMIT);
+    for (let i = 0; i < limit; i++) {
       await http().post("/api/v1/auth/guest").expect(201);
     }
 

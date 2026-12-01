@@ -121,7 +121,7 @@ export class AuthService {
   }
 
   async refresh(dto: RefreshTokenDto): Promise<TokenResponseDto> {
-    if (!dto.refreshToken) throw new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN);
+    if (!dto.refreshToken) throw new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN);
 
     const refreshTokenHash = sha256(dto.refreshToken);
 
@@ -135,12 +135,12 @@ export class AuthService {
         }, relations: { credentials: true },
       });
 
-      if (!user) throw new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN);
+      if (!user) throw new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN);
 
       try {
         return await this.generateAuthTokens({ manager, user, oldRefreshToken: refreshTokenHash });
       } catch (err) {
-        if (err instanceof NotFoundException) throw new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN);
+        if (err instanceof NotFoundException) throw new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN);
         throw err;
       }
     });

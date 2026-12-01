@@ -57,6 +57,36 @@ describe("Room (e2e)", () => {
     });
   });
 
+  describe("guest", () => {
+    let guestAuth: string;
+
+    beforeEach(async () => {
+      const guest = await http().post("/api/v1/auth/guest").expect(201);
+      guestAuth = `Bearer ${guest.body.accessToken as string}`;
+    });
+
+    it("POST /room -> 403 and no room is created", async () => {
+      await http()
+        .post("/api/v1/room")
+        .set("Authorization", guestAuth)
+        .send({ name: "r", accessBy: "public" })
+        .expect(403);
+      expect(await app.get(DataSource).getRepository(Room).count()).toBe(0);
+    });
+
+    it("GET /room and GET /room/:id stay available", async () => {
+      const ownerToken = await registerToken(app, "owner");
+      const room = await http()
+        .post("/api/v1/room")
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ name: "owned", accessBy: "public" })
+        .expect(201);
+
+      await http().get("/api/v1/room").set("Authorization", guestAuth).expect(200);
+      await http().get(`/api/v1/room/${room.body.id}`).set("Authorization", guestAuth).expect(200);
+    });
+  });
+
   it("responses never contain passwordHash / refreshTokenHash", async () => {
     const token = await registerToken(app, "owner");
     const created = await http()

@@ -5,7 +5,7 @@ import { REFRESH_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE_OPTIONS, REFRESH_TOKEN_TTL_M
 import type { Response } from 'express';
 import { CurrentUserId } from '@common/decorators/current-user.decorator.js';
 import { SkipThrottle } from '@nestjs/throttler';
-import { JwtAuthGuard, OptionalJwtAuthGuard } from '@common/guards/jwt-auth.guard.js';
+import { AccessTokenGuard, OptionalJwtAuthGuard } from '@common/guards/jwt-auth.guard.js';
 
 @Controller('auth')
 export class AuthController {
@@ -24,7 +24,7 @@ export class AuthController {
     return { accessToken };
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(AccessTokenGuard)
   @Post('upgrade')
   async upgrade(
     @Body() dto: RegisterDto,
