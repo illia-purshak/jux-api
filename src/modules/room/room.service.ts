@@ -1,5 +1,5 @@
 import { Room } from "@entities/room.entity.js";
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Brackets, In, Repository } from "typeorm";
 import {
@@ -30,7 +30,7 @@ export class RoomService {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  async findOne(id: number, query: QueryRoomDto): Promise<Room | null> {
+  async findOne(id: number, query: QueryRoomDto): Promise<Room> {
     const { fields } = query;
 
     const queryBuilder = this.roomRepository
@@ -43,7 +43,11 @@ export class RoomService {
 
     if (select?.length) queryBuilder.select(select);
 
-    return await queryBuilder.getOne();
+    const room = await queryBuilder.getOne();
+
+    if (!room) throw new NotFoundException();
+
+    return room;
   }
 
   async findAll(query: QueryListRoomDto): Promise<ResponseListDto<Room>> {
@@ -112,6 +116,7 @@ export class RoomService {
     const user = await this.userRepository.findOne({ where: { id: userId } });
 
     if (!user) throw new NotFoundException();
+    if (user.isGuest) throw new ForbiddenException('Guests are not allowed to create rooms');
 
     const room = this.roomRepository.create({ ...dto, user });
     return await this.roomRepository.save(room);
