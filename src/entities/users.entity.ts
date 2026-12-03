@@ -1,6 +1,7 @@
 import { Column, CreateDateColumn, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn, type Relation, UpdateDateColumn } from "typeorm";
 import { UserCredentails } from "./userCredentials.entity.js";
 import { Room } from "./room.entity.js";
+import { RoomMembers } from "./roomMembers.entity.js";
 
 @Entity('user')
 export class User {
@@ -29,6 +30,9 @@ export class User {
   @OneToOne(() => UserCredentails, (credentials) => credentials.user, { cascade: true })
   credentials: Relation<UserCredentails>;
 
-  @OneToMany(() => Room, (room) => room.user, { cascade: true })
-  room: Relation<Room>;
+  @OneToMany(() => Room, (room) => room.owner)
+  ownedRooms: Relation<Room[]>;
+
+  @OneToMany(() => RoomMembers, (room_members) => room_members.member)
+  roomsMember: Relation<RoomMembers[]>;
 }

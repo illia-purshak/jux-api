@@ -113,17 +113,17 @@ export class RoomService {
   }
 
   async create(dto: CreateRoomDto, userId: number): Promise<Room> {
-    const user = await this.userRepository.findOne({ where: { id: userId } });
+    const owner = await this.userRepository.findOne({ where: { id: userId } });
 
-    if (!user) throw new NotFoundException();
-    if (user.isGuest) throw new ForbiddenException('Guests are not allowed to create rooms');
+    if (!owner) throw new NotFoundException();
+    if (owner.isGuest) throw new ForbiddenException('Guests are not allowed to create rooms');
 
-    const room = this.roomRepository.create({ ...dto, user });
+    const room = this.roomRepository.create({ ...dto, owner });
     return await this.roomRepository.save(room);
   }
 
   async update(dto: UpdateRoomDto, userId: number, roomId: number): Promise<Room> {
-    const oldRoom = await this.roomRepository.findOne({ where: { id: roomId, user: { id: userId } } });
+    const oldRoom = await this.roomRepository.findOne({ where: { id: roomId, owner: { id: userId } } });
 
     if (!oldRoom) throw new NotFoundException();
 
@@ -133,7 +133,7 @@ export class RoomService {
   }
 
   async delete(userId: number, roomId: number): Promise<Room> {
-    const oldRoom = await this.roomRepository.findOne({ where: { id: roomId, user: { id: userId } } });
+    const oldRoom = await this.roomRepository.findOne({ where: { id: roomId, owner: { id: userId } } });
 
     if (!oldRoom) throw new NotFoundException();
 

@@ -1,5 +1,6 @@
-import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, type Relation, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, type Relation, UpdateDateColumn } from "typeorm";
 import { User } from "./users.entity.js";
+import { RoomMembers } from "./roomMembers.entity.js";
 
 export enum RoomAccessByEnum {
   public = 'public',
@@ -19,12 +20,19 @@ export class Room {
   @Column({ type: 'varchar', enum: RoomAccessByEnum, default: 'public' })
   public accessBy: RoomAccessByEnum;
 
+  @Column()
+  public ownerId: number;
+
   @UpdateDateColumn()
   public updatedAt: Date;
 
   @CreateDateColumn()
   public createdAt: Date;
 
-  @ManyToOne(() => User, (user) => user.id, { onDelete: 'CASCADE' })
-  user: Relation<User>;
+  @ManyToOne(() => User, (user) => user.ownedRooms, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'ownerId' })
+  owner: Relation<User>;
+
+  @OneToMany(() => RoomMembers, (room_members) => room_members.room)
+  members: Relation<RoomMembers[]>;
 }
