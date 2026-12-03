@@ -4,7 +4,7 @@ import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { DatabaseModule } from "../database/database.module.js";
 import { AuthModule } from "@modules/user/auth/auth.module.js";
-import { RoomModule } from "@modules/room/room.module.js";
+import { RoomsModule } from "@modules/rooms/rooms.module.js";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { APP_GUARD } from "@nestjs/core";
 import { CONFIG } from "@common/config.js";
@@ -30,7 +30,7 @@ const positiveInt = (value: unknown, fallback: number): number => {
     }),
     DatabaseModule,
     AuthModule,
-    RoomModule,
+    RoomsModule,
   ],
   controllers: [AppController],
   providers: [AppService,

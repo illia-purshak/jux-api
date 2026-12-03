@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { RoomService } from './room.service.js';
-import { RoomController } from './room.controller.js';
+import { RoomsService } from './rooms.service.js';
+import { RoomsController } from './rooms.controller.js';
 import { User } from '@entities/users.entity.js';
 import { Room } from '@entities/room.entity.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -9,7 +9,7 @@ import { RoomMembers } from '@entities/roomMembers.entity.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([User, Room, RoomMembers]), JwtSharedModule],
-  controllers: [RoomController],
-  providers: [RoomService],
+  controllers: [RoomsController],
+  providers: [RoomsService],
 })
-export class RoomModule {}
+export class RoomsModule {}

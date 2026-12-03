@@ -11,7 +11,7 @@ import {
   ROOM_RESPONSE_FIELDS,
   ROOM_SEARCH_FIELDS,
   UpdateRoomDto,
-} from "./room.dto.js";
+} from "./rooms.dto.js";
 import { ResponseListDto } from "@common/dto/meta.dto.js";
 import {
   PAGE_NUMBER_DEFAULT,
@@ -22,7 +22,7 @@ import { toRangeFilter } from "@common/utils/range.helper.js";
 import { User } from "@entities/users.entity.js";
 
 @Injectable()
-export class RoomService {
+export class RoomsService {
   constructor(
     @InjectRepository(Room)
     private readonly roomRepository: Repository<Room>,

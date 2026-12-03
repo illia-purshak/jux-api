@@ -179,6 +179,7 @@ export class AuthService {
 
     const accessToken = this.jwtService.sign({
       sub: user.id,
+      isGuest: user.isGuest,
     });
 
     const source = manager ?? this.dataSourse.manager;

@@ -3,9 +3,9 @@ import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
 import { RoomAccessByEnum, type Room } from '@entities/room.entity.js';
 import type { User } from '@entities/users.entity.js';
-import { RoomService } from '@modules/room/room.service.js';
+import { RoomsService } from '@modules/rooms/rooms.service.js';
 
-describe('RoomService', () => {
+describe('RoomsService', () => {
   const userRepository = { findOne: vi.fn() };
   const queryBuilder = {
     andWhere: vi.fn().mockReturnThis(),
@@ -18,12 +18,12 @@ describe('RoomService', () => {
     save: vi.fn(async (data: Partial<Room>) => ({ id: 1, ...data })),
   };
 
-  let service: RoomService;
+  let service: RoomsService;
 
   beforeEach(() => {
     vi.clearAllMocks();
 
-    service = new RoomService(
+    service = new RoomsService(
       roomRepository as unknown as Repository<Room>,
       userRepository as unknown as Repository<User>,
     );

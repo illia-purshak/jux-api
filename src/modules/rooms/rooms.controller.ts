@@ -1,15 +1,15 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { RoomService } from './room.service.js';
-import { CreateRoomDto, QueryListRoomDto, QueryRoomDto, UpdateRoomDto } from './room.dto.js';
+import { RoomsService } from './rooms.service.js';
+import { CreateRoomDto, QueryListRoomDto, QueryRoomDto, UpdateRoomDto } from './rooms.dto.js';
 import { Room } from '@entities/room.entity.js';
 import { ResponseListDto } from '@common/dto/meta.dto.js';
 import { AccessTokenGuard } from '@common/guards/jwt-auth.guard.js';
 import { CurrentUserId } from '@common/decorators/index.js';
 import { SkipThrottle } from '@nestjs/throttler';
 
-@Controller('room')
-export class RoomController {
-  constructor(private readonly roomService: RoomService) {}
+@Controller('rooms')
+export class RoomsController {
+  constructor(private readonly roomsService: RoomsService) {}
 
   @SkipThrottle()
   @Get(':id')
@@ -17,13 +17,13 @@ export class RoomController {
     @Param('id', ParseIntPipe) id: number,
     @Query() query: QueryRoomDto,
   ): Promise<Room | null> {
-    return this.roomService.findOne(id, query);
+    return this.roomsService.findOne(id, query);
   }
 
   @SkipThrottle()
   @Get()
   async findAll(@Query() query: QueryListRoomDto): Promise<ResponseListDto<Room>> {
-    return await this.roomService.findAll(query);
+    return await this.roomsService.findAll(query);
   }
 
   @UseGuards(AccessTokenGuard)
@@ -32,7 +32,7 @@ export class RoomController {
     @Body() dto: CreateRoomDto,
     @CurrentUserId() userId: number,
   ): Promise<Room> {
-    return await this.roomService.create(dto, userId);
+    return await this.roomsService.create(dto, userId);
   }
 
   @UseGuards(AccessTokenGuard)
@@ -42,7 +42,7 @@ export class RoomController {
     @Param('roomId', ParseIntPipe) roomId: number,
     @CurrentUserId() userId: number,
   ): Promise<Room> {
-    return await this.roomService.update(dto, userId, roomId);
+    return await this.roomsService.update(dto, userId, roomId);
   }
 
   @UseGuards(AccessTokenGuard)
@@ -51,6 +51,6 @@ export class RoomController {
     @Param('roomId', ParseIntPipe) roomId: number,
     @CurrentUserId() userId: number,
   ): Promise<Room> {
-    return await this.roomService.delete(userId, roomId);
+    return await this.roomsService.delete(userId, roomId);
   }
 }
