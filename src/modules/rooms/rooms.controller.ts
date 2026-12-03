@@ -3,7 +3,7 @@ import { RoomsService } from './rooms.service.js';
 import { CreateRoomDto, QueryListRoomDto, QueryRoomDto, UpdateRoomDto } from './rooms.dto.js';
 import { Room } from '@entities/room.entity.js';
 import { ResponseListDto } from '@common/dto/meta.dto.js';
-import { AccessTokenGuard } from '@common/guards/jwt-auth.guard.js';
+import { AccessTokenGuard, RegisteredOnlyGuard } from '@common/guards/jwt-auth.guard.js';
 import { CurrentUserId } from '@common/decorators/index.js';
 import { SkipThrottle } from '@nestjs/throttler';
 
@@ -26,7 +26,7 @@ export class RoomsController {
     return await this.roomsService.findAll(query);
   }
 
-  @UseGuards(AccessTokenGuard)
+  @UseGuards(RegisteredOnlyGuard)
   @Post()
   async create(
     @Body() dto: CreateRoomDto,
