@@ -53,4 +53,6 @@ export class RoomsController {
   ): Promise<Room> {
     return await this.roomsService.delete(userId, roomId);
   }
+
+  // TODO: Myabe add regenerate invitation code path
 }

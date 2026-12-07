@@ -1,7 +1,7 @@
 import { Room } from "@entities/room.entity.js";
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { ForbiddenException, Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Brackets, In, Repository } from "typeorm";
+import { Brackets, In, QueryFailedError, Repository } from "typeorm";
 import {
   CreateRoomDto,
   DEFAULT_SORTING_FIELD,
@@ -118,8 +118,13 @@ export class RoomsService {
     if (!owner) throw new NotFoundException();
     if (owner.isGuest) throw new ForbiddenException('Guests are not allowed to create rooms');
 
-    const room = this.roomRepository.create({ ...dto, owner });
-    return await this.roomRepository.save(room);
+    return await this.withRetry(async () => {
+      const invitationCode = this.createInvitationCode();
+
+      const room = this.roomRepository.create({ ...dto, invitationCode, owner });
+
+      return await this.roomRepository.save(room);
+    });
   }
 
   async update(dto: UpdateRoomDto, userId: number, roomId: number): Promise<Room> {
@@ -130,7 +135,7 @@ export class RoomsService {
     const room = this.roomRepository.merge(oldRoom, dto);
 
     return await this.roomRepository.save(room);
-  }
+  };
 
   async delete(userId: number, roomId: number): Promise<Room> {
     const oldRoom = await this.roomRepository.findOne({ where: { id: roomId, owner: { id: userId } } });
@@ -138,5 +143,29 @@ export class RoomsService {
     if (!oldRoom) throw new NotFoundException();
 
     return await this.roomRepository.remove(oldRoom);
+  }
+
+  async withRetry<T>(operation: () => Promise<T>) {
+    for (let i = 0; i < 5; i++) {
+      try {
+        return await operation();
+      } catch (error) {
+        const isUniqueViolation =
+          error instanceof QueryFailedError
+          && error.driverError.code === '23505';
+
+        if (!isUniqueViolation) throw error;
+      }
+    }
+    throw new InternalServerErrorException();
+  }
+
+  createInvitationCode(length: number = 6) {
+    const symbolsRange = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890';
+
+    return Array
+      .from({ length })
+      .map(() => symbolsRange[Math.floor(Math.random() * symbolsRange.length)])
+      .join('');
   }
 }

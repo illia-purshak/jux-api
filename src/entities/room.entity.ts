@@ -20,6 +20,9 @@ export class Room {
   @Column({ type: 'varchar', enum: RoomAccessByEnum, default: 'public' })
   public accessBy: RoomAccessByEnum;
 
+  @Column({ select: false, unique: true, type: 'varchar' })
+  public invitationCode: string;
+
   @Column()
   public ownerId: number;
 
