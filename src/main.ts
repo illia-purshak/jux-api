@@ -15,6 +15,7 @@ import {
   SWAGGER_PATH,
 } from "@constants/app.constants.js";
 import { NestExpressApplication } from "@nestjs/platform-express";
+import { REFRESH_TOKEN_COOKIE } from "@modules/user/auth/auth.constants.js";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -30,6 +31,7 @@ async function bootstrap() {
       .setTitle(process.env.npm_package_name ?? "API")
       .setVersion(process.env.npm_package_version ?? "0.0.0")
       .addBearerAuth()
+      .addCookieAuth(REFRESH_TOKEN_COOKIE, { type: "apiKey", in: "cookie", name: REFRESH_TOKEN_COOKIE }, REFRESH_TOKEN_COOKIE)
       .build();
     SwaggerModule.setup(SWAGGER_PATH, app, () =>
       SwaggerModule.createDocument(app, config),

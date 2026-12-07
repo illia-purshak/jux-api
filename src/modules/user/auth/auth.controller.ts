@@ -6,11 +6,30 @@ import type { Response } from 'express';
 import { CurrentUserId } from '@common/decorators/current-user.decorator.js';
 import { SkipThrottle } from '@nestjs/throttler';
 import { AccessTokenGuard, OptionalJwtAuthGuard } from '@common/guards/jwt-auth.guard.js';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiConflictResponse,
+  ApiCookieAuth,
+  ApiInternalServerErrorResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiSecurity,
+  ApiTags,
+  ApiTooManyRequestsResponse,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @ApiOperation({ summary: 'Get a guest session', description: 'Creates a guest user, or reuses the one from a valid access token. Sets the refresh token cookie.' })
+  @ApiBearerAuth()
+  // `{}` marks the bearer token as optional
+  @ApiSecurity({})
+  @ApiTooManyRequestsResponse({ description: 'Rate limit exceeded' })
   @UseGuards(OptionalJwtAuthGuard)
   @Post('guest')
   async guest(
@@ -24,6 +43,13 @@ export class AuthController {
     return { accessToken };
   }
 
+  @ApiOperation({ summary: 'Upgrade the current guest to a registered user', description: 'Sets the refresh token cookie.' })
+  @ApiBearerAuth()
+  @ApiBadRequestResponse({ description: 'Validation failed' })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid access token' })
+  @ApiConflictResponse({ description: 'User is already registered or name/email is taken' })
+  @ApiTooManyRequestsResponse({ description: 'Rate limit exceeded' })
+  @ApiInternalServerErrorResponse({ description: 'Registered, but login failed' })
   @UseGuards(AccessTokenGuard)
   @Post('upgrade')
   async upgrade(
@@ -38,6 +64,10 @@ export class AuthController {
     return { accessToken };
   }
 
+  @ApiOperation({ summary: 'Log in by name or email', description: 'Sets the refresh token cookie.' })
+  @ApiBadRequestResponse({ description: 'Validation failed' })
+  @ApiUnauthorizedResponse({ description: 'Invalid credentials' })
+  @ApiTooManyRequestsResponse({ description: 'Rate limit exceeded' })
   @Post('login')
   async login(
     @Body() dto: LoginDto,
@@ -50,6 +80,10 @@ export class AuthController {
   }
 
   @SkipThrottle()
+  @ApiOperation({ summary: 'Register a new user', description: 'Sets the refresh token cookie.' })
+  @ApiBadRequestResponse({ description: 'Validation failed' })
+  @ApiConflictResponse({ description: 'Name or email is taken' })
+  @ApiInternalServerErrorResponse({ description: 'Registered, but login failed' })
   @Post('register')
   async register(
     @Body() dto: RegisterDto,
@@ -61,6 +95,10 @@ export class AuthController {
     return { accessToken };
   }
 
+  @ApiOperation({ summary: 'Rotate tokens using the refresh token cookie' })
+  @ApiCookieAuth(REFRESH_TOKEN_COOKIE)
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid refresh token' })
+  @ApiTooManyRequestsResponse({ description: 'Rate limit exceeded' })
   @Get('refresh')
   async refresh(
     @Cookies(REFRESH_TOKEN_COOKIE) refreshToken: string,
@@ -73,6 +111,9 @@ export class AuthController {
   }
 
   @SkipThrottle()
+  @ApiOperation({ summary: 'Log out: revoke the refresh token and clear its cookie' })
+  @ApiCookieAuth(REFRESH_TOKEN_COOKIE)
+  @ApiOkResponse({ schema: { example: { message: 'Logout successful' } } })
   @Get('logout')
   async logout(
     @Res({ passthrough: true }) resp: Response,

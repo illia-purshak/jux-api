@@ -13,15 +13,24 @@ export const DEFAULT_SORTING_FIELD = 'createdAt';
 export const DEFAULT_SORTING_ORDER = SortOrder.DESC;
 
 export class RoomDto {
+  /** @example 1 */
   @IsInt()
   @Type(() => Number)
   id: number;
 
+  /**
+   * Room name
+   * @example "Friday movie night"
+   */
   @IsString()
   @MaxLength(255)
   @Type(() => String)
   name: string;
 
+  /**
+   * Who can join the room
+   * @example "public"
+   */
   @IsEnum(RoomAccessByEnum)
   accessBy: RoomAccessByEnum;
 
