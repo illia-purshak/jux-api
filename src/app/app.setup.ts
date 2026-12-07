@@ -3,17 +3,9 @@
  * the same prefix, CORS, validation and serialization as production.
  */
 
-import {
-  ClassSerializerInterceptor,
-  INestApplication,
-  ValidationPipe,
-} from "@nestjs/common";
-import { Reflector } from "@nestjs/core";
-import {
-  API_PREFIX,
-  CORS_ALLOWED_HEADERS,
-  CORS_METHODS,
-} from "@constants/app.constants.js";
+import { ClassSerializerInterceptor, INestApplication, ValidationPipe } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { API_PREFIX, CORS_ALLOWED_HEADERS, CORS_METHODS } from '@constants/app.constants.js';
 
 export function configureApp<T extends INestApplication>(app: T): T {
   app.setGlobalPrefix(API_PREFIX);
@@ -40,7 +32,7 @@ export function configureApp<T extends INestApplication>(app: T): T {
 
 function parseList(value?: string): string[] | undefined {
   const items = value
-    ?.split(",")
+    ?.split(',')
     .map((item) => item.trim())
     .filter(Boolean);
   return items?.length ? items : undefined;

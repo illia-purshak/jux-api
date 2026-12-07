@@ -1,11 +1,11 @@
-import { Test, TestingModule } from "@nestjs/testing";
-import { INestApplication } from "@nestjs/common";
-import request from "supertest";
-import { App } from "supertest/types.js";
-import { AppModule } from "@app/app.module.js";
-import { configureApp } from "@app/app.setup.js";
+import { Test, TestingModule } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { App } from 'supertest/types.js';
+import { AppModule } from '@app/app.module.js';
+import { configureApp } from '@app/app.setup.js';
 
-describe("AppController (e2e)", () => {
+describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
@@ -18,11 +18,8 @@ describe("AppController (e2e)", () => {
     await app.init();
   });
 
-  it("/api/v1 (GET)", () => {
-    return request(app.getHttpServer())
-      .get("/api/v1")
-      .expect(200)
-      .expect("Hello World!");
+  it('/api/v1 (GET)', () => {
+    return request(app.getHttpServer()).get('/api/v1').expect(200).expect('Hello World!');
   });
 
   afterEach(async () => {

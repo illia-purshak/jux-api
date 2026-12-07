@@ -1,7 +1,7 @@
-import { Transform } from "class-transformer";
+import { Transform } from 'class-transformer';
 
-const TRUE_VALUES = new Set(["true", "1"]);
-const FALSE_VALUES = new Set(["false", "0"]);
+const TRUE_VALUES = new Set(['true', '1']);
+const FALSE_VALUES = new Set(['false', '0']);
 
 /**
  * Converts a query/form value into `boolean`.
@@ -19,11 +19,11 @@ const FALSE_VALUES = new Set(["false", "0"]);
  */
 export function ToBoolean(): PropertyDecorator {
   return Transform(({ value }: { value: unknown }) => {
-    if (typeof value === "boolean") return value;
-    if (typeof value !== "string" && typeof value !== "number") return value;
+    if (typeof value === 'boolean') return value;
+    if (typeof value !== 'string' && typeof value !== 'number') return value;
 
     const normalized = String(value).trim().toLowerCase();
-    if (normalized === "") return undefined;
+    if (normalized === '') return undefined;
     if (TRUE_VALUES.has(normalized)) return true;
     if (FALSE_VALUES.has(normalized)) return false;
     return value;

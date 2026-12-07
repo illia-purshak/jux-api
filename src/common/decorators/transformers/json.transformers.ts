@@ -1,4 +1,4 @@
-import { Transform } from "class-transformer";
+import { Transform } from 'class-transformer';
 
 /**
  * Parses a JSON string (typically a query param or multipart/form-data field).
@@ -14,8 +14,8 @@ import { Transform } from "class-transformer";
  */
 export function ToJsonValue(): PropertyDecorator {
   return Transform(({ value }: { value: unknown }) => {
-    if (typeof value !== "string") return value;
-    if (value.trim() === "") return undefined;
+    if (typeof value !== 'string') return value;
+    if (value.trim() === '') return undefined;
     try {
       return JSON.parse(value) as unknown;
     } catch {

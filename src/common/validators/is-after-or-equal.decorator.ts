@@ -1,4 +1,4 @@
-import { registerDecorator, ValidationOptions } from "class-validator";
+import { registerDecorator, ValidationOptions } from 'class-validator';
 
 /**
  * Checks that a date is later than or equal to another date field of the same DTO.
@@ -15,7 +15,7 @@ export function IsAfterOrEqual(
 ): PropertyDecorator {
   return (object, propertyName) => {
     registerDecorator({
-      name: "isAfterOrEqual",
+      name: 'isAfterOrEqual',
       target: object.constructor,
       propertyName: String(propertyName),
       constraints: [property],

@@ -3,9 +3,9 @@
  * One decorator per file, named `<name>.decorator.ts`.
  */
 
-import { applyDecorators, Type } from "@nestjs/common";
-import { ApiExtraModels, ApiOkResponse, getSchemaPath } from "@nestjs/swagger";
-import { ResponseListDto } from "@dto/meta.dto.js";
+import { applyDecorators, Type } from '@nestjs/common';
+import { ApiExtraModels, ApiOkResponse, getSchemaPath } from '@nestjs/swagger';
+import { ResponseListDto } from '@dto/meta.dto.js';
 
 /**
  * Documents a paginated list response in Swagger: `{ meta: MetaDto, items: Model[] }`.
@@ -22,7 +22,7 @@ export function ApiPaginatedResponse(model: Type<unknown>) {
           { $ref: getSchemaPath(ResponseListDto) },
           {
             properties: {
-              items: { type: "array", items: { $ref: getSchemaPath(model) } },
+              items: { type: 'array', items: { $ref: getSchemaPath(model) } },
             },
           },
         ],

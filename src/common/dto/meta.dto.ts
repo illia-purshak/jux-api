@@ -5,7 +5,7 @@
  * Document it in Swagger with `@ApiPaginatedResponse(Model)` from `@common/decorators`.
  */
 
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty } from '@nestjs/swagger';
 
 /** Pagination info of a list response. */
 export class MetaDto {
@@ -22,6 +22,6 @@ export class ResponseListDto<T> {
   meta: MetaDto;
 
   // Swagger can't infer a generic `T[]`; the concrete item type comes from `@ApiPaginatedResponse(Model)`.
-  @ApiProperty({ type: "array", items: { type: "object" } })
+  @ApiProperty({ type: 'array', items: { type: 'object' } })
   items: T[];
 }

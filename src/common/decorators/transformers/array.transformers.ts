@@ -1,5 +1,5 @@
-import { Transform } from "class-transformer";
-import { toList } from "./list.helper.js";
+import { Transform } from 'class-transformer';
+import { toList } from './list.helper.js';
 
 const DECIMAL = /^-?\d+(?:\.\d+)?$/;
 
@@ -17,13 +17,11 @@ const DECIMAL = /^-?\d+(?:\.\d+)?$/;
  *
  * Usage: `@ToStringArray() @IsArray() @IsString({ each: true })`
  */
-export function ToStringArray(
-  options: { separator?: string | false } = {},
-): PropertyDecorator {
+export function ToStringArray(options: { separator?: string | false } = {}): PropertyDecorator {
   return Transform(({ value }: { value: unknown }) => {
-    const list = toList(value, options.separator ?? ",");
+    const list = toList(value, options.separator ?? ',');
     if (!list) return value;
-    return list.map((item) => (typeof item === "number" ? String(item) : item));
+    return list.map((item) => (typeof item === 'number' ? String(item) : item));
   });
 }
 
@@ -45,7 +43,7 @@ export function ToNumberArray(): PropertyDecorator {
     const list = toList(value);
     if (!list) return value;
     return list.map((item) => {
-      if (typeof item !== "string" || !DECIMAL.test(item)) return item;
+      if (typeof item !== 'string' || !DECIMAL.test(item)) return item;
       return Number(item);
     });
   });

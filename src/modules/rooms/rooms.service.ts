@@ -1,7 +1,12 @@
-import { Room } from "@entities/room.entity.js";
-import { ForbiddenException, Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Brackets, In, QueryFailedError, Repository } from "typeorm";
+import { Room } from '@entities/room.entity.js';
+import {
+  ForbiddenException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Brackets, DataSource, In, Not, QueryFailedError, Repository } from 'typeorm';
 import {
   CreateRoomDto,
   DEFAULT_SORTING_FIELD,
@@ -11,21 +16,21 @@ import {
   ROOM_RESPONSE_FIELDS,
   ROOM_SEARCH_FIELDS,
   UpdateRoomDto,
-} from "./rooms.dto.js";
-import { ResponseListDto } from "@common/dto/meta.dto.js";
-import {
-  PAGE_NUMBER_DEFAULT,
-  PAGE_SIZE_DEFAULT,
-} from "@common/constants/pagination.constants.js";
-import { escapeLike } from "@common/utils/like.helper.js";
-import { toRangeFilter } from "@common/utils/range.helper.js";
-import { User } from "@entities/users.entity.js";
+} from './rooms.dto.js';
+import { ResponseListDto } from '@common/dto/meta.dto.js';
+import { PAGE_NUMBER_DEFAULT, PAGE_SIZE_DEFAULT } from '@common/constants/pagination.constants.js';
+import { escapeLike } from '@common/utils/like.helper.js';
+import { toRangeFilter } from '@common/utils/range.helper.js';
+import { User } from '@entities/users.entity.js';
+import { RoomMembers } from '@entities/roomMembers.entity.js';
 
 @Injectable()
 export class RoomsService {
   constructor(
     @InjectRepository(Room)
     private readonly roomRepository: Repository<Room>,
+    @InjectRepository(RoomMembers)
+    private readonly roomMembersRepository: Repository<RoomMembers>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
   ) {}
@@ -33,9 +38,7 @@ export class RoomsService {
   async findOne(id: number, query: QueryRoomDto): Promise<Room> {
     const { fields } = query;
 
-    const queryBuilder = this.roomRepository
-      .createQueryBuilder("rm")
-      .andWhere({ id });
+    const queryBuilder = this.roomRepository.createQueryBuilder('rm').andWhere({ id });
 
     const select = fields
       ?.filter((field) => ROOM_RESPONSE_FIELDS.includes(field))
@@ -63,7 +66,7 @@ export class RoomsService {
     } = query;
 
     const queryBuilder = this.roomRepository
-      .createQueryBuilder("rm")
+      .createQueryBuilder('rm')
       .orderBy(`rm.${sortBy}`, sortOrder)
       .skip((page - 1) * pageSize)
       .take(pageSize);
@@ -91,8 +94,16 @@ export class RoomsService {
 
     if (filters.accessBy) queryBuilder.andWhere({ accessBy: filters.accessBy });
 
-    const updatedAt = toRangeFilter({ type: 'date', from: filters.updatedAtFrom, to: filters.updatedAtTo });
-    const createdAt = toRangeFilter({ type: 'date', from: filters.createdAtFrom, to: filters.createdAtTo });
+    const updatedAt = toRangeFilter({
+      type: 'date',
+      from: filters.updatedAtFrom,
+      to: filters.updatedAtTo,
+    });
+    const createdAt = toRangeFilter({
+      type: 'date',
+      from: filters.createdAtFrom,
+      to: filters.createdAtTo,
+    });
 
     if (updatedAt) queryBuilder.andWhere({ updatedAt });
     if (createdAt) queryBuilder.andWhere({ createdAt });
@@ -121,28 +132,53 @@ export class RoomsService {
     return await this.withRetry(async () => {
       const invitationCode = this.createInvitationCode();
 
-      const room = this.roomRepository.create({ ...dto, invitationCode, owner });
+      const room = this.roomRepository.create({
+        ...dto,
+        invitationCode,
+        owner,
+        members: [{ member: owner }],
+      });
 
       return await this.roomRepository.save(room);
     });
   }
 
   async update(dto: UpdateRoomDto, userId: number, roomId: number): Promise<Room> {
-    const oldRoom = await this.roomRepository.findOne({ where: { id: roomId, owner: { id: userId } } });
+    const oldRoom = await this.roomRepository.findOne({
+      where: { id: roomId, owner: { id: userId } },
+    });
 
     if (!oldRoom) throw new NotFoundException();
 
     const room = this.roomRepository.merge(oldRoom, dto);
 
     return await this.roomRepository.save(room);
-  };
+  }
 
   async delete(userId: number, roomId: number): Promise<Room> {
-    const oldRoom = await this.roomRepository.findOne({ where: { id: roomId, owner: { id: userId } } });
+    const oldRoom = await this.roomRepository.findOne({
+      where: { id: roomId, owner: { id: userId } },
+    });
 
     if (!oldRoom) throw new NotFoundException();
 
     return await this.roomRepository.remove(oldRoom);
+  }
+
+  async join(userId: number, code: string): Promise<Room> {
+    const room = await this.roomRepository.findOne({ where: { invitationCode: code } });
+
+    if (!room) throw new NotFoundException();
+
+    await this.roomMembersRepository
+      .createQueryBuilder('room_mem')
+      .insert()
+      .into(RoomMembers)
+      .values({ room, memberId: userId })
+      .orIgnore()
+      .execute();
+
+    return room;
   }
 
   async withRetry<T>(operation: () => Promise<T>) {
@@ -151,8 +187,7 @@ export class RoomsService {
         return await operation();
       } catch (error) {
         const isUniqueViolation =
-          error instanceof QueryFailedError
-          && error.driverError.code === '23505';
+          error instanceof QueryFailedError && error.driverError.code === '23505';
 
         if (!isUniqueViolation) throw error;
       }
@@ -163,8 +198,7 @@ export class RoomsService {
   createInvitationCode(length: number = 6) {
     const symbolsRange = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890';
 
-    return Array
-      .from({ length })
+    return Array.from({ length })
       .map(() => symbolsRange[Math.floor(Math.random() * symbolsRange.length)])
       .join('');
   }

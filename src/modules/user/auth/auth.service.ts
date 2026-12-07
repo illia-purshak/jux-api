@@ -1,6 +1,12 @@
 import { UserCredentails } from '@entities/userCredentials.entity.js';
 import { User } from '@entities/users.entity.js';
-import { ConflictException, Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, MoreThanOrEqual, QueryFailedError, Repository } from 'typeorm';
@@ -20,7 +26,6 @@ export class AuthService {
     private readonly userCredRepository: Repository<UserCredentails>,
 
     private readonly dataSourse: DataSource,
-
   ) {}
 
   async guest(id?: number): Promise<TokenResponseDto> {
@@ -51,7 +56,9 @@ export class AuthService {
 
         return await manager.save(
           manager.merge(User, user, {
-            name, email, credentials: { passwordHash },
+            name,
+            email,
+            credentials: { passwordHash },
           }),
         );
       }),
@@ -60,7 +67,9 @@ export class AuthService {
     try {
       return await this.generateAuthTokens({ user });
     } catch (err) {
-      throw new InternalServerErrorException(AUTH_ERRORS.REGISTERED_BUT_LOGIN_FAILED, { cause: err });
+      throw new InternalServerErrorException(AUTH_ERRORS.REGISTERED_BUT_LOGIN_FAILED, {
+        cause: err,
+      });
     }
   }
 
@@ -68,20 +77,19 @@ export class AuthService {
     const { identifier, password } = dto;
 
     return await this.dataSourse.transaction(async (manager) => {
-      const user = await manager.findOne(User, { where: [
-        { name: identifier },
-        { email: identifier.trim().toLowerCase() },
-      ],
-      relations: { credentials: true },
-      select: {
-        id: true,
-        credentials: {
-          passwordHash: true,
+      const user = await manager.findOne(User, {
+        where: [{ name: identifier }, { email: identifier.trim().toLowerCase() }],
+        relations: { credentials: true },
+        select: {
+          id: true,
+          credentials: {
+            passwordHash: true,
+          },
         },
-      },
       });
 
-      if (!user || !user.credentials || !user.credentials.passwordHash) throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
+      if (!user || !user.credentials || !user.credentials.passwordHash)
+        throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
 
       const validPassword = await bcrypt.compare(password, user.credentials.passwordHash);
 
@@ -107,7 +115,8 @@ export class AuthService {
           email,
           credentials: {
             passwordHash,
-          } });
+          },
+        });
 
         return await manager.save(User, newUser);
       }),
@@ -116,7 +125,9 @@ export class AuthService {
     try {
       return await this.generateAuthTokens({ user });
     } catch (err) {
-      throw new InternalServerErrorException(AUTH_ERRORS.REGISTERED_BUT_LOGIN_FAILED, { cause: err });
+      throw new InternalServerErrorException(AUTH_ERRORS.REGISTERED_BUT_LOGIN_FAILED, {
+        cause: err,
+      });
     }
   }
 
@@ -132,7 +143,8 @@ export class AuthService {
             refreshTokenHash: refreshTokenHash,
             refreshExpiresAt: MoreThanOrEqual(new Date()),
           },
-        }, relations: { credentials: true },
+        },
+        relations: { credentials: true },
       });
 
       if (!user) throw new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN);
@@ -140,11 +152,12 @@ export class AuthService {
       try {
         return await this.generateAuthTokens({ manager, user, oldRefreshToken: refreshTokenHash });
       } catch (err) {
-        if (err instanceof NotFoundException) throw new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN);
+        if (err instanceof NotFoundException)
+          throw new UnauthorizedException(AUTH_ERRORS.INVALID_TOKEN);
         throw err;
       }
     });
-  };
+  }
 
   async logout(refreshToken?: string) {
     if (!refreshToken) return;
@@ -156,7 +169,8 @@ export class AuthService {
         userId: true,
         refreshTokenHash: true,
         refreshExpiresAt: true,
-      } });
+      },
+    });
 
     if (!token?.refreshTokenHash || !token.refreshExpiresAt) return;
 
@@ -167,11 +181,17 @@ export class AuthService {
         refreshExpiresAt: null,
       },
     );
-  };
+  }
 
-  private async generateAuthTokens(
-    { manager, user, oldRefreshToken }: { manager?: EntityManager; user: User; oldRefreshToken?: string },
-  ): Promise<TokenResponseDto> {
+  private async generateAuthTokens({
+    manager,
+    user,
+    oldRefreshToken,
+  }: {
+    manager?: EntityManager;
+    user: User;
+    oldRefreshToken?: string;
+  }): Promise<TokenResponseDto> {
     const refreshToken = randomBytes(32).toString('base64url');
     const refreshTokenHash = sha256(refreshToken);
 
@@ -184,7 +204,8 @@ export class AuthService {
 
     const source = manager ?? this.dataSourse.manager;
 
-    const queryBuilder = source.createQueryBuilder(UserCredentails, 'cred')
+    const queryBuilder = source
+      .createQueryBuilder(UserCredentails, 'cred')
       .update(UserCredentails)
       .set({
         refreshTokenHash,
@@ -199,8 +220,7 @@ export class AuthService {
 
     const result = await queryBuilder.execute();
 
-    if (result.affected !== 1)
-      throw new NotFoundException(AUTH_ERRORS.CREDENTIALS_NOT_FOUND);
+    if (result.affected !== 1) throw new NotFoundException(AUTH_ERRORS.CREDENTIALS_NOT_FOUND);
 
     return {
       accessToken,
@@ -212,7 +232,10 @@ export class AuthService {
     try {
       return await work();
     } catch (err) {
-      if (err instanceof QueryFailedError && (err.driverError as { code?: string })?.code === '23505') {
+      if (
+        err instanceof QueryFailedError &&
+        (err.driverError as { code?: string })?.code === '23505'
+      ) {
         throw new ConflictException(AUTH_ERRORS.USER_EXISTS);
       }
       throw err;

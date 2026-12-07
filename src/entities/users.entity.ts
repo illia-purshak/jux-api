@@ -1,8 +1,17 @@
-import { Column, CreateDateColumn, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn, type Relation, UpdateDateColumn } from "typeorm";
-import { UserCredentails } from "./userCredentials.entity.js";
-import { Room } from "./room.entity.js";
-import { RoomMembers } from "./roomMembers.entity.js";
-import { ApiHideProperty } from "@nestjs/swagger";
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  type Relation,
+  UpdateDateColumn,
+} from 'typeorm';
+import { UserCredentails } from './userCredentials.entity.js';
+import { Room } from './room.entity.js';
+import { RoomMembers } from './roomMembers.entity.js';
+import { ApiHideProperty } from '@nestjs/swagger';
 
 @Entity('user')
 export class User {
@@ -14,7 +23,7 @@ export class User {
    * Unique user name; empty for guests
    * @example "john"
    */
-  @Column({ nullable: true, unique: true })
+  @Column({ nullable: true, unique: true, length: 20 })
   public name?: string;
 
   /**

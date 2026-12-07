@@ -1,9 +1,9 @@
-import { JwtService, TokenExpiredError } from "@nestjs/jwt";
-import { AccessTokenGuard, OptionalJwtAuthGuard } from "@common/guards/jwt-auth.guard.js";
-import { ConfigService } from "@nestjs/config";
-import { ExecutionContext, UnauthorizedException } from "@nestjs/common";
-import { AUTH_ERRORS } from "@modules/user/auth/auth.constants.js";
-import { CONFIG } from "@common/config.js";
+import { JwtService, TokenExpiredError } from '@nestjs/jwt';
+import { AccessTokenGuard, OptionalJwtAuthGuard } from '@common/guards/jwt-auth.guard.js';
+import { ConfigService } from '@nestjs/config';
+import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import { AUTH_ERRORS } from '@modules/user/auth/auth.constants.js';
+import { CONFIG } from '@common/config.js';
 
 describe('JwtAuthGuard', () => {
   const jwtService = { verify: vi.fn() };

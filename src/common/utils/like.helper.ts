@@ -8,5 +8,5 @@
  * Usage: `ILike(\`%${escapeLike(search)}%\`)`. Backslash is the default escape character in PostgreSQL.
  */
 export function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, "\\$&");
+  return value.replace(/[\\%_]/g, '\\$&');
 }

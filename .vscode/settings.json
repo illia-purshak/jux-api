@@ -8,9 +8,5 @@
   },
   "files.eol": "\n",
   "js/ts.experimental.useTsgo": false,
-  "js/ts.preferences.importModuleSpecifierEnding": "js",
-  "[typescript][javascript]": {
-    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
-  },
-  "eslint.format.enable": true
+  "js/ts.preferences.importModuleSpecifierEnding": "js"
 }

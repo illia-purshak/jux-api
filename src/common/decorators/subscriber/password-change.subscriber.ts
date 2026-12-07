@@ -1,5 +1,5 @@
-import { UserCredentails } from "@entities/userCredentials.entity.js";
-import { EntitySubscriberInterface, EventSubscriber, UpdateEvent } from "typeorm";
+import { UserCredentails } from '@entities/userCredentials.entity.js';
+import { EntitySubscriberInterface, EventSubscriber, UpdateEvent } from 'typeorm';
 
 @EventSubscriber()
 export class UserCredSubscriber implements EntitySubscriberInterface<UserCredentails> {
@@ -12,7 +12,6 @@ export class UserCredSubscriber implements EntitySubscriberInterface<UserCredent
       (column) => column.propertyName === 'passwordHash',
     );
 
-    if (isPasswordUpdated && event.entity)
-      event.entity.passUpdatedAt = new Date();
+    if (isPasswordUpdated && event.entity) event.entity.passUpdatedAt = new Date();
   }
 }

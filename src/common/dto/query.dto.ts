@@ -3,8 +3,8 @@
  * Module-specific DTOs extend these factories: `class XQueryDto extends DefaultQueryParamsDto({...}) {}`.
  */
 
-import { Type } from "@nestjs/common";
-import { ApiPropertyOptional, IntersectionType } from "@nestjs/swagger";
+import { Type } from '@nestjs/common';
+import { ApiPropertyOptional, IntersectionType } from '@nestjs/swagger';
 import {
   IsArray,
   IsEnum,
@@ -16,18 +16,18 @@ import {
   MaxLength,
   Min,
   MinLength,
-} from "class-validator";
-import { Transform, Type as TransformType } from "class-transformer";
+} from 'class-validator';
+import { Transform, Type as TransformType } from 'class-transformer';
 import {
   PAGE_NUMBER_DEFAULT,
   PAGE_SIZE_DEFAULT,
   PAGE_SIZE_MAX,
-} from "@constants/pagination.constants.js";
-import { ToStringArray } from "@common/decorators/index.js";
+} from '@constants/pagination.constants.js';
+import { ToStringArray } from '@common/decorators/index.js';
 
 export enum SortOrder {
-  ASC = "ASC",
-  DESC = "DESC",
+  ASC = 'ASC',
+  DESC = 'DESC',
 }
 
 /**
@@ -91,10 +91,7 @@ export function ResponseBodyControlParamsDto<
   }
 
   class EmptyParamsDto {}
-  type Result = IncludeParamsDto &
-    FieldsParamsDto &
-    ExcludeParamsDto &
-    OutputParamsDto;
+  type Result = IncludeParamsDto & FieldsParamsDto & ExcludeParamsDto & OutputParamsDto;
 
   // Only the configured params become part of the DTO.
   const params: [boolean, Type<unknown>][] = [
@@ -106,10 +103,7 @@ export function ResponseBodyControlParamsDto<
 
   const combined = params
     .filter(([isEnabled]) => isEnabled)
-    .reduce<Type<unknown>>(
-      (acc, [, dto]) => IntersectionType(acc, dto),
-      EmptyParamsDto,
-    );
+    .reduce<Type<unknown>>((acc, [, dto]) => IntersectionType(acc, dto), EmptyParamsDto);
   return combined as Type<Result>;
 }
 

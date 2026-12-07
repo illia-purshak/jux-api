@@ -1,14 +1,17 @@
-import { Module } from "@nestjs/common";
-import { ConfigModule, ConfigService } from "@nestjs/config";
-import { AppController } from "./app.controller.js";
-import { AppService } from "./app.service.js";
-import { DatabaseModule } from "../database/database.module.js";
-import { AuthModule } from "@modules/user/auth/auth.module.js";
-import { RoomsModule } from "@modules/rooms/rooms.module.js";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
-import { APP_GUARD } from "@nestjs/core";
-import { CONFIG } from "@common/config.js";
-import { THROTTLE_LIMIT_DEFAULT, THROTTLE_TTL_MS_DEFAULT } from "@common/constants/throttle.constants.js";
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { DatabaseModule } from '../database/database.module.js';
+import { AuthModule } from '@modules/user/auth/auth.module.js';
+import { RoomsModule } from '@modules/rooms/rooms.module.js';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import { CONFIG } from '@common/config.js';
+import {
+  THROTTLE_LIMIT_DEFAULT,
+  THROTTLE_TTL_MS_DEFAULT,
+} from '@common/constants/throttle.constants.js';
 
 const positiveInt = (value: unknown, fallback: number): number => {
   const n = Number(value);
@@ -33,7 +36,8 @@ const positiveInt = (value: unknown, fallback: number): number => {
     RoomsModule,
   ],
   controllers: [AppController],
-  providers: [AppService,
+  providers: [
+    AppService,
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,

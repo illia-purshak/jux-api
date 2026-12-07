@@ -1,7 +1,11 @@
 import { Body, Controller, Cookies, Get, Post, Res, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { AccessTokenDto, LoginDto, RegisterDto } from './dto/index.js';
-import { REFRESH_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE_OPTIONS, REFRESH_TOKEN_TTL_MS } from './auth.constants.js';
+import {
+  REFRESH_TOKEN_COOKIE,
+  REFRESH_TOKEN_COOKIE_OPTIONS,
+  REFRESH_TOKEN_TTL_MS,
+} from './auth.constants.js';
 import type { Response } from 'express';
 import { CurrentUserId } from '@common/decorators/current-user.decorator.js';
 import { SkipThrottle } from '@nestjs/throttler';
@@ -25,7 +29,11 @@ import {
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @ApiOperation({ summary: 'Get a guest session', description: 'Creates a guest user, or reuses the one from a valid access token. Sets the refresh token cookie.' })
+  @ApiOperation({
+    summary: 'Get a guest session',
+    description:
+      'Creates a guest user, or reuses the one from a valid access token. Sets the refresh token cookie.',
+  })
   @ApiBearerAuth()
   // `{}` marks the bearer token as optional
   @ApiSecurity({})
@@ -43,7 +51,10 @@ export class AuthController {
     return { accessToken };
   }
 
-  @ApiOperation({ summary: 'Upgrade the current guest to a registered user', description: 'Sets the refresh token cookie.' })
+  @ApiOperation({
+    summary: 'Upgrade the current guest to a registered user',
+    description: 'Sets the refresh token cookie.',
+  })
   @ApiBearerAuth()
   @ApiBadRequestResponse({ description: 'Validation failed' })
   @ApiUnauthorizedResponse({ description: 'Missing or invalid access token' })
@@ -64,7 +75,10 @@ export class AuthController {
     return { accessToken };
   }
 
-  @ApiOperation({ summary: 'Log in by name or email', description: 'Sets the refresh token cookie.' })
+  @ApiOperation({
+    summary: 'Log in by name or email',
+    description: 'Sets the refresh token cookie.',
+  })
   @ApiBadRequestResponse({ description: 'Validation failed' })
   @ApiUnauthorizedResponse({ description: 'Invalid credentials' })
   @ApiTooManyRequestsResponse({ description: 'Rate limit exceeded' })
@@ -104,7 +118,9 @@ export class AuthController {
     @Cookies(REFRESH_TOKEN_COOKIE) refreshToken: string,
     @Res({ passthrough: true }) resp: Response,
   ): Promise<AccessTokenDto> {
-    const { refreshToken: newRefresh, accessToken } = await this.authService.refresh({ refreshToken });
+    const { refreshToken: newRefresh, accessToken } = await this.authService.refresh({
+      refreshToken,
+    });
 
     this.setCookie(resp, newRefresh);
     return { accessToken };

@@ -22,10 +22,7 @@
     "paths": {
       "@app/*": ["./src/app/*", "./src/app/*/index.ts"],
       "@common/*": ["./src/common/*", "./src/common/*/index.ts"],
-      "@constants/*": [
-        "./src/common/constants/*",
-        "./src/common/constants/*/index.ts"
-      ],
+      "@constants/*": ["./src/common/constants/*", "./src/common/constants/*/index.ts"],
       "@dto/*": ["./src/common/dto/*", "./src/common/dto/*/index.ts"],
       "@utils/*": ["./src/common/utils/*", "./src/common/utils/*/index.ts"],
       "@entities/*": ["./src/entities/*", "./src/entities/*/index.ts"],

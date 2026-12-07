@@ -1,9 +1,15 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import { JwtService } from "@nestjs/jwt";
-import { CONFIG } from "@common/config.js";
-import { JwtPayloadDto } from "../../jwt/jwt.dto.js";
-import { AUTH_ERRORS } from "@modules/user/auth/auth.constants.js";
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import { CONFIG } from '@common/config.js';
+import { JwtPayloadDto } from '../../jwt/jwt.dto.js';
+import { AUTH_ERRORS } from '@modules/user/auth/auth.constants.js';
 
 @Injectable()
 export class AccessTokenGuard implements CanActivate {

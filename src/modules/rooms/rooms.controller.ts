@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { RoomsService } from './rooms.service.js';
 import { CreateRoomDto, QueryListRoomDto, QueryRoomDto, UpdateRoomDto } from './rooms.dto.js';
 import { Room } from '@entities/room.entity.js';
@@ -45,7 +56,10 @@ export class RoomsController {
     return await this.roomsService.findAll(query);
   }
 
-  @ApiOperation({ summary: 'Create a room owned by the current user', description: 'Registered users only; generates a unique invitation code.' })
+  @ApiOperation({
+    summary: 'Create a room owned by the current user',
+    description: 'Registered users only; generates a unique invitation code.',
+  })
   @ApiBearerAuth()
   @ApiBadRequestResponse({ description: 'Validation failed' })
   @ApiUnauthorizedResponse({ description: 'Missing or invalid access token' })
@@ -55,10 +69,7 @@ export class RoomsController {
   @ApiInternalServerErrorResponse({ description: 'Could not generate a unique invitation code' })
   @UseGuards(RegisteredOnlyGuard)
   @Post()
-  async create(
-    @Body() dto: CreateRoomDto,
-    @CurrentUserId() userId: number,
-  ): Promise<Room> {
+  async create(@Body() dto: CreateRoomDto, @CurrentUserId() userId: number): Promise<Room> {
     return await this.roomsService.create(dto, userId);
   }
 
@@ -91,6 +102,15 @@ export class RoomsController {
     @CurrentUserId() userId: number,
   ): Promise<Room> {
     return await this.roomsService.delete(userId, roomId);
+  }
+
+  @UseGuards(AccessTokenGuard)
+  @Patch('/:code/join')
+  async joinByCode(
+    @Param('code', ParseIntPipe) code: string,
+    @CurrentUserId() userId: number,
+  ): Promise<Room> {
+    return await this.roomsService.join(userId, code);
   }
 
   // TODO: Myabe add regenerate invitation code path

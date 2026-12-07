@@ -1,10 +1,17 @@
-import { DefaultQueryParamsDto, ResponseBodyControlParamsDto, SortOrder } from "@common/dto/query.dto.js";
-import { ToNumberArray, ToStringArray } from "@common/decorators/transformers/array.transformers.js";
-import { ToEndOfDay } from "@common/decorators/transformers/date.transformers.js";
-import { RoomAccessByEnum } from "@entities/room.entity.js";
-import { ApiPropertyOptional, OmitType, PartialType } from "@nestjs/swagger";
-import { Type } from "class-transformer";
-import { IsArray, IsDate, IsEnum, IsInt, IsOptional, IsString, MaxLength } from "class-validator";
+import {
+  DefaultQueryParamsDto,
+  ResponseBodyControlParamsDto,
+  SortOrder,
+} from '@common/dto/query.dto.js';
+import {
+  ToNumberArray,
+  ToStringArray,
+} from '@common/decorators/transformers/array.transformers.js';
+import { ToEndOfDay } from '@common/decorators/transformers/date.transformers.js';
+import { RoomAccessByEnum } from '@entities/room.entity.js';
+import { ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsArray, IsDate, IsEnum, IsInt, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export const ROOM_RESPONSE_FIELDS = ['id', 'name', 'accessBy', 'updatedAt', 'createdAt'];
 export const ROOM_SORT_FIELDS = ['id', 'name', 'accessBy', 'updatedAt', 'createdAt'];
@@ -53,7 +60,7 @@ export class QueryListRoomDto extends DefaultQueryParamsDto({
   defaultSortBy: DEFAULT_SORTING_FIELD,
   fields: ROOM_RESPONSE_FIELDS,
 }) {
-  @ApiPropertyOptional({ type: [Number], description: "Room ids: `1,2` or `id=1&id=2`" })
+  @ApiPropertyOptional({ type: [Number], description: 'Room ids: `1,2` or `id=1&id=2`' })
   @IsOptional()
   @ToNumberArray()
   @IsArray()
@@ -62,7 +69,7 @@ export class QueryListRoomDto extends DefaultQueryParamsDto({
 
   @ApiPropertyOptional({
     type: [String],
-    description: "Exact room names, repeat the param for several: `name=a&name=b`",
+    description: 'Exact room names, repeat the param for several: `name=a&name=b`',
   })
   @IsOptional()
   @ToStringArray({ separator: false })
@@ -77,8 +84,8 @@ export class QueryListRoomDto extends DefaultQueryParamsDto({
 
   @ApiPropertyOptional({
     type: String,
-    format: "date-time",
-    description: "Lower bound, inclusive: `2024-05-01` or ISO 8601",
+    format: 'date-time',
+    description: 'Lower bound, inclusive: `2024-05-01` or ISO 8601',
   })
   @IsOptional()
   @IsDate()
@@ -87,8 +94,8 @@ export class QueryListRoomDto extends DefaultQueryParamsDto({
 
   @ApiPropertyOptional({
     type: String,
-    format: "date-time",
-    description: "Upper bound: `2024-05-17` (up to the end of that day, UTC) or ISO 8601",
+    format: 'date-time',
+    description: 'Upper bound: `2024-05-17` (up to the end of that day, UTC) or ISO 8601',
   })
   @IsOptional()
   @IsDate()
@@ -98,8 +105,8 @@ export class QueryListRoomDto extends DefaultQueryParamsDto({
 
   @ApiPropertyOptional({
     type: String,
-    format: "date-time",
-    description: "Lower bound, inclusive: `2024-05-01` or ISO 8601",
+    format: 'date-time',
+    description: 'Lower bound, inclusive: `2024-05-01` or ISO 8601',
   })
   @IsOptional()
   @IsDate()
@@ -108,8 +115,8 @@ export class QueryListRoomDto extends DefaultQueryParamsDto({
 
   @ApiPropertyOptional({
     type: String,
-    format: "date-time",
-    description: "Upper bound: `2024-05-17` (up to the end of that day, UTC) or ISO 8601",
+    format: 'date-time',
+    description: 'Upper bound: `2024-05-17` (up to the end of that day, UTC) or ISO 8601',
   })
   @IsOptional()
   @IsDate()

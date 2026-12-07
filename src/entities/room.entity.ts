@@ -1,7 +1,17 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, type Relation, UpdateDateColumn } from "typeorm";
-import { User } from "./users.entity.js";
-import { RoomMembers } from "./roomMembers.entity.js";
-import { ApiHideProperty } from "@nestjs/swagger";
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  type Relation,
+  UpdateDateColumn,
+} from 'typeorm';
+import { User } from './users.entity.js';
+import { RoomMembers } from './roomMembers.entity.js';
+import { ApiHideProperty } from '@nestjs/swagger';
 
 export enum RoomAccessByEnum {
   public = 'public',
@@ -53,6 +63,6 @@ export class Room {
   owner: Relation<User>;
 
   @ApiHideProperty()
-  @OneToMany(() => RoomMembers, (room_members) => room_members.room)
+  @OneToMany(() => RoomMembers, (room_members) => room_members.room, { cascade: true })
   members: Relation<RoomMembers[]>;
 }

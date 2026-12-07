@@ -1,12 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ForbiddenException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { QueryFailedError, type Repository } from 'typeorm';
 import { RoomAccessByEnum, type Room } from '@entities/room.entity.js';
 import type { User } from '@entities/users.entity.js';
+import type { RoomMembers } from '@entities/roomMembers.entity.js';
 import { RoomsService } from '@modules/rooms/rooms.service.js';
 
 describe('RoomsService', () => {
   const userRepository = { findOne: vi.fn() };
+  const roomMembersRepository = {};
   const queryBuilder = {
     andWhere: vi.fn().mockReturnThis(),
     select: vi.fn().mockReturnThis(),
@@ -25,6 +31,7 @@ describe('RoomsService', () => {
 
     service = new RoomsService(
       roomRepository as unknown as Repository<Room>,
+      roomMembersRepository as unknown as Repository<RoomMembers>,
       userRepository as unknown as Repository<User>,
     );
   });
@@ -79,7 +86,11 @@ describe('RoomsService', () => {
     const userId = 7;
     const dto = { name: 'room', accessBy: RoomAccessByEnum.public };
     const uniqueViolation = () =>
-      new QueryFailedError('INSERT', [], Object.assign(new Error('duplicate key'), { code: '23505' }));
+      new QueryFailedError(
+        'INSERT',
+        [],
+        Object.assign(new Error('duplicate key'), { code: '23505' }),
+      );
 
     it('creates the room owned by the user', async () => {
       const user = { id: userId, isGuest: false };

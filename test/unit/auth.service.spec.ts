@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ConflictException, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  InternalServerErrorException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { JwtService } from '@nestjs/jwt';
 import { QueryFailedError, type DataSource, type EntityManager, type Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -38,11 +43,9 @@ describe('AuthService', () => {
   };
   const dataSource = {
     manager: mockManager,
-    transaction: vi.fn(
-      async <T>(callback: (manager: EntityManager) => Promise<T>): Promise<T> => {
-        return callback(mockManager as unknown as EntityManager);
-      },
-    ),
+    transaction: vi.fn(async <T>(callback: (manager: EntityManager) => Promise<T>): Promise<T> => {
+      return callback(mockManager as unknown as EntityManager);
+    }),
   };
 
   let service: AuthService;
@@ -125,7 +128,12 @@ describe('AuthService', () => {
     const id = 1;
     const dto = { name: 'john', email: 'example@mail.com', password: 'Sob132Ad' };
     const guest = { id: 1, credentials: {} };
-    const merged = { id: 1, name: 'john', email: 'example@mail.com', credentials: { passwordHash: 'hashed' } };
+    const merged = {
+      id: 1,
+      name: 'john',
+      email: 'example@mail.com',
+      credentials: { passwordHash: 'hashed' },
+    };
 
     it('fills guest with name, email, password and returns tokens', async () => {
       mockManager.findOne.mockResolvedValue(guest);
@@ -171,7 +179,11 @@ describe('AuthService', () => {
       vi.mocked(bcrypt.hash).mockResolvedValue('hashed' as never);
       mockManager.merge.mockReturnValue(merged);
       mockManager.save.mockRejectedValue(
-        new QueryFailedError('UPDATE ...', [], Object.assign(new Error('duplicate key'), { code: '23505' })),
+        new QueryFailedError(
+          'UPDATE ...',
+          [],
+          Object.assign(new Error('duplicate key'), { code: '23505' }),
+        ),
       );
 
       await expect(service.upgrade(id, dto)).rejects.toThrow(
@@ -181,7 +193,11 @@ describe('AuthService', () => {
     });
 
     it('rethrows other DB errors unchanged', async () => {
-      const otherDbError = new QueryFailedError('UPDATE ...', [], Object.assign(new Error('any error'), { code: '11111' }));
+      const otherDbError = new QueryFailedError(
+        'UPDATE ...',
+        [],
+        Object.assign(new Error('any error'), { code: '11111' }),
+      );
       mockManager.findOne.mockResolvedValue(guest);
       vi.mocked(bcrypt.hash).mockResolvedValue('hashed' as never);
       mockManager.merge.mockReturnValue(merged);
@@ -200,7 +216,9 @@ describe('AuthService', () => {
       const error = await service.upgrade(id, dto).catch((err: unknown) => err);
 
       expect(error).toBeInstanceOf(InternalServerErrorException);
-      expect((error as InternalServerErrorException).message).toBe(AUTH_ERRORS.REGISTERED_BUT_LOGIN_FAILED);
+      expect((error as InternalServerErrorException).message).toBe(
+        AUTH_ERRORS.REGISTERED_BUT_LOGIN_FAILED,
+      );
     });
   });
 
@@ -220,9 +238,12 @@ describe('AuthService', () => {
         refreshToken: expect.any(String),
       });
       // passwordHash is `select: false`, so it must be requested explicitly.
-      expect(mockManager.findOne).toHaveBeenCalledWith(User, expect.objectContaining({
-        select: { id: true, credentials: { passwordHash: true } },
-      }));
+      expect(mockManager.findOne).toHaveBeenCalledWith(
+        User,
+        expect.objectContaining({
+          select: { id: true, credentials: { passwordHash: true } },
+        }),
+      );
       expect(bcrypt.compare).toHaveBeenCalledWith('secret', 'hashed');
       expect(jwtService.sign).toHaveBeenCalledWith({ sub: 1 });
       expect(mockManager.createQueryBuilder).toHaveBeenCalled();
@@ -268,8 +289,16 @@ describe('AuthService', () => {
   describe('register', () => {
     const dto = { name: 'john', email: 'example@mail.com', password: 'Sob132Ad' };
     const user = { id: 1 };
-    const queryFailedErrorDuplicatedKey = new QueryFailedError('INSERT ...', [], Object.assign(new Error('duplicate key'), { code: '23505' }));
-    const otherDbError = new QueryFailedError('INSERT ...', [], Object.assign(new Error('any error'), { code: '11111' }));
+    const queryFailedErrorDuplicatedKey = new QueryFailedError(
+      'INSERT ...',
+      [],
+      Object.assign(new Error('duplicate key'), { code: '23505' }),
+    );
+    const otherDbError = new QueryFailedError(
+      'INSERT ...',
+      [],
+      Object.assign(new Error('any error'), { code: '11111' }),
+    );
 
     it('returns tokens and saves refresh token hash after user registered', async () => {
       mockManager.findOne.mockResolvedValue(null);
@@ -311,7 +340,9 @@ describe('AuthService', () => {
       const error = await service.register(dto).catch((err: unknown) => err);
 
       expect(error).toBeInstanceOf(InternalServerErrorException);
-      expect((error as InternalServerErrorException).message).toBe(AUTH_ERRORS.REGISTERED_BUT_LOGIN_FAILED);
+      expect((error as InternalServerErrorException).message).toBe(
+        AUTH_ERRORS.REGISTERED_BUT_LOGIN_FAILED,
+      );
       expect(mockManager.save).toHaveBeenCalledWith(User, user);
     });
 
@@ -353,9 +384,7 @@ describe('AuthService', () => {
       mockManager.create.mockReturnValue(user);
       mockManager.save.mockRejectedValue(otherDbError);
 
-      await expect(service.register(dto)).rejects.toBe(
-        otherDbError,
-      );
+      await expect(service.register(dto)).rejects.toBe(otherDbError);
 
       expect(bcrypt.hash).toHaveBeenCalledWith('Sob132Ad', BCRYPT_SALT_ROUNDS);
       expect(mockManager.create).toHaveBeenCalledWith(User, {

@@ -14,12 +14,12 @@
  * Put new groups of constants into separate files: `pagination.constants.ts`, `roles.constants.ts`, etc.
  */
 
-export const API_PREFIX = "api/v1";
+export const API_PREFIX = 'api/v1';
 
 export const DEFAULT_PORT = 3000;
 
 // Swagger UI path; the JSON spec is served at `${SWAGGER_PATH}-json`.
-export const SWAGGER_PATH = "docs";
+export const SWAGGER_PATH = 'docs';
 
-export const CORS_METHODS = "GET,HEAD,PUT,PATCH,POST,DELETE";
-export const CORS_ALLOWED_HEADERS = "Content-Type, Accept, Authorization";
+export const CORS_METHODS = 'GET,HEAD,PUT,PATCH,POST,DELETE';
+export const CORS_ALLOWED_HEADERS = 'Content-Type, Accept, Authorization';

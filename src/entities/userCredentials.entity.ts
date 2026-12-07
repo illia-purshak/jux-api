@@ -1,6 +1,6 @@
-import { Column, Entity, Index, JoinColumn, OneToOne, PrimaryColumn, type Relation } from "typeorm";
-import { User } from "./users.entity.js";
-import { Exclude } from "class-transformer";
+import { Column, Entity, Index, JoinColumn, OneToOne, PrimaryColumn, type Relation } from 'typeorm';
+import { User } from './users.entity.js';
+import { Exclude } from 'class-transformer';
 
 @Entity('user_credentials')
 export class UserCredentails {

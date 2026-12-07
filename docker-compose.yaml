@@ -19,12 +19,12 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - '${POSTGRES_PORT:-5432}:5432'
     networks:
       - backend
     healthcheck:
       # $$ — variables are resolved inside the container, not by compose.
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
       interval: 5s
       timeout: 5s
       retries: 5
@@ -44,7 +44,7 @@ services:
       # Pre-registered server; read only on pgAdmin's first start (empty pgadmin_data).
       - ./pgadmin/servers.json:/pgadmin4/servers.json:ro,z
     ports:
-      - "${PGADMIN_PORT:-8083}:80"
+      - '${PGADMIN_PORT:-8083}:80'
     networks:
       - backend
 

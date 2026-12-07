@@ -12,17 +12,12 @@
  * Returns `undefined` for anything else (null, objects, booleans),
  * so the caller can pass the original value through to validation.
  */
-export function toList(
-  value: unknown,
-  separator: string | false = ",",
-): unknown[] | undefined {
-  if (typeof value === "string" || typeof value === "number") value = [value];
+export function toList(value: unknown, separator: string | false = ','): unknown[] | undefined {
+  if (typeof value === 'string' || typeof value === 'number') value = [value];
   if (!Array.isArray(value)) return undefined;
 
   return (value as unknown[])
-    .flatMap((item) =>
-      typeof item === "string" && separator ? item.split(separator) : [item],
-    )
-    .map((item) => (typeof item === "string" ? item.trim() : item))
-    .filter((item) => item !== "");
+    .flatMap((item) => (typeof item === 'string' && separator ? item.split(separator) : [item]))
+    .map((item) => (typeof item === 'string' ? item.trim() : item))
+    .filter((item) => item !== '');
 }

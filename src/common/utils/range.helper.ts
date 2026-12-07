@@ -1,16 +1,8 @@
-import {
-  And,
-  Between,
-  FindOperator,
-  LessThan,
-  LessThanOrEqual,
-  MoreThanOrEqual,
-} from "typeorm";
+import { And, Between, FindOperator, LessThan, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
 
 /** Bounds of a range filter; `type` picks the overload and the comparison rules. */
 type RangeFilterArgs =
-  | { type: 'date'; from?: Date; to?: Date }
-  | { type: 'number'; from?: number; to?: number };
+  { type: 'date'; from?: Date; to?: Date } | { type: 'number'; from?: number; to?: number };
 
 /**
  * Builds a TypeORM range filter from optional bounds.
@@ -41,17 +33,13 @@ export function toRangeFilter(
   args: Extract<RangeFilterArgs, { type: 'number' }>,
 ): FindOperator<number> | undefined;
 
-export function toRangeFilter(
-  args: RangeFilterArgs,
-): FindOperator<Date | number> | undefined {
+export function toRangeFilter(args: RangeFilterArgs): FindOperator<Date | number> | undefined {
   if (args.type === 'date') {
     let { from, to } = args;
 
     // `new Date("garbage")` is still a Date, so check the timestamp too.
-    const validFrom =
-      from instanceof Date && !Number.isNaN(from.getTime());
-    const validTo =
-      to instanceof Date && !Number.isNaN(to.getTime());
+    const validFrom = from instanceof Date && !Number.isNaN(from.getTime());
+    const validTo = to instanceof Date && !Number.isNaN(to.getTime());
 
     if (!validFrom && !validTo) return undefined;
 
@@ -65,10 +53,7 @@ export function toRangeFilter(
 
     // `Between` is inclusive on both ends, so the date range is combined from two operators.
     if (from && to) {
-      return And(
-        MoreThanOrEqual(from),
-        LessThan(to),
-      );
+      return And(MoreThanOrEqual(from), LessThan(to));
     }
 
     if (from) return MoreThanOrEqual(from);

@@ -1,6 +1,15 @@
-import { CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, type Relation } from "typeorm";
-import { User } from "./users.entity.js";
-import { Room } from "./room.entity.js";
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryColumn,
+  type Relation,
+} from 'typeorm';
+import { User } from './users.entity.js';
+import { Room } from './room.entity.js';
 
 @Entity('room_members')
 @Index(['roomId'])
@@ -12,7 +21,7 @@ export class RoomMembers {
   public roomId: number;
 
   @CreateDateColumn()
-  public joinAt: number;
+  public joinedAt: Date;
 
   @ManyToOne(() => User, (user) => user.roomsMember, {
     onDelete: 'CASCADE',

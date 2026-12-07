@@ -1,6 +1,6 @@
-import { Transform } from "class-transformer";
-import { IsEmail, IsString, Matches, MaxLength, MinLength } from "class-validator";
-import { REGEX_NO_SPEC_SIGNS, REGEX_PASSWORD } from "@constants/regex.constants.js";
+import { Transform } from 'class-transformer';
+import { IsEmail, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { REGEX_NO_SPEC_SIGNS, REGEX_PASSWORD } from '@constants/regex.constants.js';
 
 export class RegisterDto {
   /**
@@ -17,9 +17,7 @@ export class RegisterDto {
    * Unique email, stored trimmed and lowercased
    * @example "john@example.com"
    */
-  @Transform(({ value }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
   @IsEmail()
   email: string;
 

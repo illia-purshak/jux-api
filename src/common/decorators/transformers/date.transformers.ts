@@ -1,5 +1,5 @@
-import { Transform } from "class-transformer";
-import { toList } from "./list.helper.js";
+import { Transform } from 'class-transformer';
+import { toList } from './list.helper.js';
 
 const DATE_PREFIX = /^\d{4}-\d{2}(?:-\d{2})?(?:T.*)?$/;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
@@ -21,9 +21,7 @@ export function ToMonthArray(): PropertyDecorator {
     const list = toList(value);
     if (!list) return value;
     return list.map((item) =>
-      typeof item === "string" && DATE_PREFIX.test(item)
-        ? item.slice(0, 7)
-        : item,
+      typeof item === 'string' && DATE_PREFIX.test(item) ? item.slice(0, 7) : item,
     );
   });
 }
@@ -41,11 +39,9 @@ export function ToMonthArray(): PropertyDecorator {
 export function ToEndOfDay(): PropertyDecorator {
   // `@Type(() => Date)` runs before `@Transform`, so `value` may already be a Date:
   // the raw input is read from `obj[key]` to tell a date-only string from an explicit time.
-  return Transform(
-    ({ value, obj, key }: { value: unknown; obj: unknown; key: string }) => {
-      const raw = (obj as Record<string, unknown>)[key];
-      if (typeof raw !== "string" || !DATE_ONLY.test(raw.trim())) return value;
-      return new Date(`${raw.trim()}T23:59:59.999Z`);
-    },
-  );
+  return Transform(({ value, obj, key }: { value: unknown; obj: unknown; key: string }) => {
+    const raw = (obj as Record<string, unknown>)[key];
+    if (typeof raw !== 'string' || !DATE_ONLY.test(raw.trim())) return value;
+    return new Date(`${raw.trim()}T23:59:59.999Z`);
+  });
 }
